@@ -28,6 +28,7 @@ th,td{padding:11px;text-align:right;border-bottom:1px solid #334155;vertical-ali
 <main class="wrap">
 <h1>🎟️ سيستم تيكت الكرنفال</h1>
 <div class="sub">كرنفال هوس إيروف 5 — السبت 23 يناير 2027</div>
+<div class="card"><h3>🔒 إضافة الأسماء والتعديل مقفولة</h3><p class="note" id="lockMsg">العرض مفتوح للكل، لكن إضافة الأسماء أو التعديل للمسؤول بس.</p><button onclick="unlock()">دخول المسؤول</button></div>
 
 <section class="grid" id="stats"></section>
 
@@ -117,6 +118,11 @@ sectors:[{name:'ملايكة (حضانة)',count:40},{name:'الأبرار (أو
 buyers:[],expenses:[],handovers:[]};
 var state;
 try{state=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(seed))}catch(e){state=JSON.parse(JSON.stringify(seed))}
+
+var ADMIN_HASH='bb40c5905faadefc01026ddbe2ea108359fa4f55b37a7dcb65ec958c4892f70c';
+function isAdmin(){return sessionStorage.getItem('carnivalAdmin')==='1'}
+async function unlock(){var pw=prompt('كلمة سر المسؤول');if(!pw)return;var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pw));var hash=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0')}).join('');if(hash===ADMIN_HASH){sessionStorage.setItem('carnivalAdmin','1');document.getElementById('lockMsg').textContent='✅ تم فتح الإضافة والتعديل للمسؤول';alert('تم فتح الإضافة والتعديل')}else{alert('كلمة السر غلط')}}
+function requireAdmin(){if(isAdmin())return true;alert('الإضافة والتعديل للمسؤول بس');unlock();return false}
 function save(){localStorage.setItem(KEY,JSON.stringify(state))}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function money(n){return Number(n||0).toLocaleString('ar-EG')+' جنيه'}
@@ -125,20 +131,20 @@ function paidOf(b){return b.payments.reduce(function(s,x){return s+Number(x.amou
 function toggle(id){var e=document.getElementById(id);e.style.display=e.style.display==='none'?'block':'none'}
 function sectorOptions(sel,all){var h=all?'<option value="">كل القطاعات</option>':'';state.sectors.forEach(function(s){h+='<option>'+esc(s.name)+'</option>'});sel.innerHTML=h}
 function renderNames(){var n=Math.max(1,parseInt(document.getElementById('buyerCount').value||'1',10));document.getElementById('buyerTotal').value=priceFor(n);var h='';for(var i=2;i<=n;i++)h+='<div><label>اسم صاحب التيكت '+i+' (اختياري)</label><input class="extraName"></div>';document.getElementById('extraNames').innerHTML=h}
-function addBuyer(){var name=document.getElementById('buyerName').value.trim();if(!name){document.getElementById('buyerMsg').textContent='اكتب اسم المشتري الأول';return}
+function addBuyer_raw(){var name=document.getElementById('buyerName').value.trim();if(!name){document.getElementById('buyerMsg').textContent='اكتب اسم المشتري الأول';return}
 var n=Math.max(1,parseInt(document.getElementById('buyerCount').value||'1',10));
 var names=[name];document.querySelectorAll('.extraName').forEach(function(x){if(x.value.trim())names.push(x.value.trim())});
 var paid=Number(document.getElementById('buyerPaid').value||0);
 state.buyers.push({id:Date.now(),names:names,sector:document.getElementById('buyerSector').value,count:n,total:Number(document.getElementById('buyerTotal').value||priceFor(n)),handed:document.getElementById('buyerHanded').checked,notes:document.getElementById('buyerNotes').value.trim(),payments:paid?[{amount:paid,method:document.getElementById('buyerMethod').value}]:[]});
 save();document.getElementById('buyerName').value='';document.getElementById('buyerPaid').value=0;document.getElementById('buyerNotes').value='';document.getElementById('buyerHanded').checked=false;document.getElementById('buyerMsg').textContent='اتسجّل ✓';render()}
-function addPayment(id){var a=prompt('المبلغ المدفوع');if(!a)return;var m=prompt('طريقة الدفع: كاش / تحويل / أخرى','كاش')||'كاش';var b=state.buyers.find(function(x){return x.id===id});b.payments.push({amount:Number(a),method:m});save();render()}
-function toggleHanded(id){var b=state.buyers.find(function(x){return x.id===id});b.handed=!b.handed;save();render()}
-function deleteBuyer(id){if(!confirm('أمسح المشتري ده وكل دفعاته؟'))return;state.buyers=state.buyers.filter(function(x){return x.id!==id});save();render()}
-function addExpense(){var t=document.getElementById('expTitle').value.trim(),a=Number(document.getElementById('expAmount').value||0);if(!t||!a)return;state.expenses.push({id:Date.now(),title:t,amount:a,method:document.getElementById('expMethod').value,notes:document.getElementById('expNotes').value.trim()});save();render()}
-function addHandover(){var t=document.getElementById('handName').value.trim(),a=Number(document.getElementById('handAmount').value||0);if(!t||!a)return;state.handovers.push({id:Date.now(),name:t,amount:a,method:document.getElementById('handMethod').value,notes:document.getElementById('handNotes').value.trim()});save();render()}
-function delItem(kind,id){state[kind]=state[kind].filter(function(x){return x.id!==id});save();render()}
-function saveSettings(){state.prices=[1,2,3,4].map(function(i){return Number(document.getElementById('p'+i).value||0)});state.printed=Number(document.getElementById('printed').value||0);save();renderNames();render()}
-function saveSectors(){state.sectors=state.sectors.map(function(s,i){return{name:document.getElementById('secName'+i).value.trim()||s.name,count:Number(document.getElementById('secCount'+i).value||0)}});save();render()}
+function addPayment_raw(id){var a=prompt('المبلغ المدفوع');if(!a)return;var m=prompt('طريقة الدفع: كاش / تحويل / أخرى','كاش')||'كاش';var b=state.buyers.find(function(x){return x.id===id});b.payments.push({amount:Number(a),method:m});save();render()}
+function toggleHanded_raw(id){var b=state.buyers.find(function(x){return x.id===id});b.handed=!b.handed;save();render()}
+function deleteBuyer_raw(id){if(!confirm('أمسح المشتري ده وكل دفعاته؟'))return;state.buyers=state.buyers.filter(function(x){return x.id!==id});save();render()}
+function addExpense_raw(){var t=document.getElementById('expTitle').value.trim(),a=Number(document.getElementById('expAmount').value||0);if(!t||!a)return;state.expenses.push({id:Date.now(),title:t,amount:a,method:document.getElementById('expMethod').value,notes:document.getElementById('expNotes').value.trim()});save();render()}
+function addHandover_raw(){var t=document.getElementById('handName').value.trim(),a=Number(document.getElementById('handAmount').value||0);if(!t||!a)return;state.handovers.push({id:Date.now(),name:t,amount:a,method:document.getElementById('handMethod').value,notes:document.getElementById('handNotes').value.trim()});save();render()}
+function delItem_raw(kind,id){state[kind]=state[kind].filter(function(x){return x.id!==id});save();render()}
+function saveSettings_raw(){state.prices=[1,2,3,4].map(function(i){return Number(document.getElementById('p'+i).value||0)});state.printed=Number(document.getElementById('printed').value||0);save();renderNames();render()}
+function saveSectors_raw(){state.sectors=state.sectors.map(function(s,i){return{name:document.getElementById('secName'+i).value.trim()||s.name,count:Number(document.getElementById('secCount'+i).value||0)}});save();render()}
 function totals(){var sold=0,income=0,handed=0,cash=0,transfer=0;
 state.buyers.forEach(function(b){sold+=b.count;if(b.handed)handed+=b.count;b.payments.forEach(function(p){income+=Number(p.amount);if(p.method==='كاش')cash+=Number(p.amount);else if(p.method==='تحويل')transfer+=Number(p.amount)})});
 var exp=state.expenses.reduce(function(s,x){return s+Number(x.amount)},0);
@@ -180,7 +186,16 @@ document.getElementById('handoversList').innerHTML=state.handovers.map(function(
 [1,2,3,4].forEach(function(i){document.getElementById('p'+i).value=state.prices[i-1]});
 document.getElementById('printed').value=state.printed;
 document.getElementById('summary').textContent=summaryText()}
-renderNames();render();
+function addBuyer(){if(requireAdmin())return addBuyer_raw()}
+function addPayment(id){if(requireAdmin())return addPayment_raw(id)}
+function toggleHanded(id){if(requireAdmin())return toggleHanded_raw(id)}
+function deleteBuyer(id){if(requireAdmin())return deleteBuyer_raw(id)}
+function addExpense(){if(requireAdmin())return addExpense_raw()}
+function addHandover(){if(requireAdmin())return addHandover_raw()}
+function delItem(kind,id){if(requireAdmin())return delItem_raw(kind,id)}
+function saveSettings(){if(requireAdmin())return saveSettings_raw()}
+function saveSectors(){if(requireAdmin())return saveSectors_raw()}
+renderNames();render();if(isAdmin())document.getElementById("lockMsg").textContent="✅ الإضافة والتعديل مفتوحين للمسؤول";
 </script>
 </body>
 </html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سيستم تيكت الكرنفال</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#0f172a;color:#f8fafc}
+.wrap{max-width:900px;margin:auto;padding:24px 16px 40px}
+h1{margin:8px 0 4px;font-size:30px}.sub{color:#cbd5e1;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:18px}
+.card h2{font-size:19px;margin:0 0 10px}.num{font-size:38px;font-weight:800;color:#fbbf24}
+.label{color:#cbd5e1}.total{background:#78350f;border-color:#f59e0b}
+table{width:100%;border-collapse:collapse;background:#1e293b;border-radius:16px;overflow:hidden;margin-top:18px}
+th,td{padding:14px;text-align:right;border-bottom:1px solid #334155}th{color:#fbbf24}
+.note{color:#cbd5e1;line-height:1.8;margin-top:18px}
+.calc{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:18px;margin-top:18px}
+.calc button{background:#f59e0b;border:0;border-radius:10px;padding:10px 18px;font-size:18px;font-weight:700;cursor:pointer}
+.calc input{width:80px;padding:10px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:18px;text-align:center}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>🎟️ سيستم تيكت الكرنفال</h1>
+<div class="sub">كرنفال هوس إيروف 5 — السبت 23 يناير 2027</div>
+<section class="grid">
+<div class="card total"><h2>إجمالي التيكت</h2><div class="num">200</div><div class="label">تيكت مطبوعة</div></div>
+<div class="card"><h2>ملايكة (حضانة)</h2><div class="num">40</div><div class="label">تيكت</div></div>
+<div class="card"><h2>الأبرار (أولى وتانية)</h2><div class="num">30</div><div class="label">تيكت</div></div>
+<div class="card"><h2>الرسل (تالتة ورابعة)</h2><div class="num">35</div><div class="label">تيكت</div></div>
+<div class="card"><h2>الشهداء (خامسة وسادسة)</h2><div class="num">40</div><div class="label">تيكت</div></div>
+<div class="card"><h2>القديسين (إعدادي وثانوي)</h2><div class="num">30</div><div class="label">تيكت</div></div>
+<div class="card"><h2>الأمهات (فصل شماسة فيبي)</h2><div class="num">25</div><div class="label">تيكت</div></div>
+</section>
+<table>
+<tr><th>عدد التيكت</th><th>السعر</th></tr>
+<tr><td>تيكت واحدة</td><td>150 جنيه</td></tr>
+<tr><td>تيكتين</td><td>280 جنيه</td></tr>
+<tr><td>3 تيكت</td><td>390 جنيه</td></tr>
+<tr><td>4 تيكت</td><td>480 جنيه</td></tr>
+</table>
+<section class="calc">
+<h2>حاسبة سعر التيكت</h2>
+<label>عدد التيكت <input id="n" type="number" min="1" value="1"></label>
+<button onclick="calc()">احسب</button>
+<p id="out" class="note"></p>
+</section>
+<p class="note">دي نسخة للعرض من سيستم تيكت الكرنفال، وبتوضح أعداد التيكت المخصصة لكل قطاع وأسعار التيكت.</p>
+</main>
+<script>
+function price(n){var p=[0,150,280,390,480],best=Infinity;for(var i=0;i<=n;i++){var rest=n-i;if(rest%4===0){best=Math.min(best,(p[i]||0)+(rest/4)*480)}}if(n<4)best=p[n];return best}
+function calc(){var n=Math.max(1,parseInt(document.getElementById('n').value||'1',10));document.getElementById('out').textContent=n+' تيكت = '+price(n)+' جنيه'}
+calc();
+</script>
+</body>
+</html>

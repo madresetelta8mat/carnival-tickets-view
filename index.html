@@ -6,52 +6,181 @@
 <title>سيستم تيكت الكرنفال</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#0f172a;color:#f8fafc}
-.wrap{max-width:900px;margin:auto;padding:24px 16px 40px}
-h1{margin:8px 0 4px;font-size:30px}.sub{color:#cbd5e1;margin-bottom:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-.card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:18px}
-.card h2{font-size:19px;margin:0 0 10px}.num{font-size:38px;font-weight:800;color:#fbbf24}
-.label{color:#cbd5e1}.total{background:#78350f;border-color:#f59e0b}
-table{width:100%;border-collapse:collapse;background:#1e293b;border-radius:16px;overflow:hidden;margin-top:18px}
-th,td{padding:14px;text-align:right;border-bottom:1px solid #334155}th{color:#fbbf24}
-.note{color:#cbd5e1;line-height:1.8;margin-top:18px}
-.calc{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:18px;margin-top:18px}
-.calc button{background:#f59e0b;border:0;border-radius:10px;padding:10px 18px;font-size:18px;font-weight:700;cursor:pointer}
-.calc input{width:80px;padding:10px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:18px;text-align:center}
+.wrap{max-width:1000px;margin:auto;padding:22px 14px 48px}
+h1{margin:6px 0 4px;font-size:30px}.sub{color:#cbd5e1;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:16px}
+.card h2,.card h3{margin:0 0 10px}.num{font-size:34px;font-weight:800;color:#fbbf24}
+.label{color:#cbd5e1;font-size:14px}.total{background:#78350f;border-color:#f59e0b}
+section{margin-top:22px}label{display:block;margin:10px 0 4px;color:#e2e8f0}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+button{background:#f59e0b;color:#111827;border:0;border-radius:10px;padding:11px 18px;font-size:16px;font-weight:800;cursor:pointer;margin-top:12px}
+button.alt{background:#334155;color:#fff}button.danger{background:#dc2626;color:#fff;padding:7px 12px;font-size:14px;margin:0}
+table{width:100%;border-collapse:collapse;background:#1e293b;border-radius:14px;overflow:hidden}
+th,td{padding:11px;text-align:right;border-bottom:1px solid #334155;vertical-align:top}th{color:#fbbf24}
+.tablewrap{overflow-x:auto}.note{color:#cbd5e1;line-height:1.8}
+.badge{display:inline-block;background:#334155;border-radius:999px;padding:3px 10px;margin:2px}
+.ok{color:#4ade80}.warn{color:#fbbf24}
 </style>
 </head>
 <body>
 <main class="wrap">
 <h1>🎟️ سيستم تيكت الكرنفال</h1>
 <div class="sub">كرنفال هوس إيروف 5 — السبت 23 يناير 2027</div>
+
+<section class="grid" id="stats"></section>
+
+<section>
+<h2>تيكت كل قطاع</h2>
+<div class="grid" id="sectors"></div>
+<button class="alt" onclick="toggle('editSectors')">عدّل الأعداد</button>
+<div id="editSectors" class="card" style="display:none;margin-top:12px"></div>
+</section>
+
+<section class="card">
+<h2>تسجيل مشتري جديد</h2>
+<div class="row">
+<div><label>اسم المشتري</label><input id="buyerName" placeholder="الاسم"></div>
+<div><label>القطاع / المرحلة</label><select id="buyerSector"></select></div>
+<div><label>عدد التيكت</label><input id="buyerCount" type="number" min="1" value="1" oninput="renderNames()"></div>
+</div>
+<div id="extraNames" class="row"></div>
+<div class="row">
+<div><label>الإجمالي (بيتحسب لوحده، وتقدر تعدّله)</label><input id="buyerTotal" type="number" min="0"></div>
+<div><label>المدفوع دلوقتي</label><input id="buyerPaid" type="number" min="0" value="0"></div>
+<div><label>طريقة الدفع</label><select id="buyerMethod"><option>كاش</option><option>تحويل</option><option>أخرى</option></select></div>
+</div>
+<label><input id="buyerHanded" type="checkbox" style="width:auto"> استلم التيكت</label>
+<label>ملاحظات</label><textarea id="buyerNotes" rows="2"></textarea>
+<button onclick="addBuyer()">سجّل المشتري</button>
+<p class="note" id="buyerMsg"></p>
+</section>
+
+<section>
+<h2>المشترين</h2>
+<div class="row">
+<div><label>بحث بالاسم</label><input id="search" oninput="render()"></div>
+<div><label>فلترة بالقطاع</label><select id="filterSector" onchange="render()"><option value="">كل القطاعات</option></select></div>
+</div>
+<div class="tablewrap" style="margin-top:12px"><table>
+<thead><tr><th>الاسم</th><th>القطاع</th><th>التيكت</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th>استلم؟</th><th>إجراءات</th></tr></thead>
+<tbody id="buyersBody"></tbody>
+</table></div>
+</section>
+
 <section class="grid">
-<div class="card total"><h2>إجمالي التيكت</h2><div class="num">200</div><div class="label">تيكت مطبوعة</div></div>
-<div class="card"><h2>ملايكة (حضانة)</h2><div class="num">40</div><div class="label">تيكت</div></div>
-<div class="card"><h2>الأبرار (أولى وتانية)</h2><div class="num">30</div><div class="label">تيكت</div></div>
-<div class="card"><h2>الرسل (تالتة ورابعة)</h2><div class="num">35</div><div class="label">تيكت</div></div>
-<div class="card"><h2>الشهداء (خامسة وسادسة)</h2><div class="num">40</div><div class="label">تيكت</div></div>
-<div class="card"><h2>القديسين (إعدادي وثانوي)</h2><div class="num">30</div><div class="label">تيكت</div></div>
-<div class="card"><h2>الأمهات (فصل شماسة فيبي)</h2><div class="num">25</div><div class="label">تيكت</div></div>
+<div class="card">
+<h3>تسجيل مصروف</h3>
+<label>المصروف</label><input id="expTitle">
+<label>المبلغ</label><input id="expAmount" type="number" min="0">
+<label>طريقة الدفع</label><select id="expMethod"><option>كاش</option><option>تحويل</option><option>أخرى</option></select>
+<label>ملاحظات</label><input id="expNotes">
+<button onclick="addExpense()">سجّل المصروف</button>
+<div id="expensesList" class="note"></div>
+</div>
+<div class="card">
+<h3>تسليم فلوس</h3>
+<label>استلمها مين</label><input id="handName">
+<label>المبلغ</label><input id="handAmount" type="number" min="0">
+<label>طريقة الدفع</label><select id="handMethod"><option>كاش</option><option>تحويل</option><option>أخرى</option></select>
+<label>ملاحظات</label><input id="handNotes">
+<button onclick="addHandover()">سجّل التسليم</button>
+<div id="handoversList" class="note"></div>
+</div>
+<div class="card">
+<h3>أسعار التيكت والمطبوع</h3>
+<label>تيكت واحدة</label><input id="p1" type="number">
+<label>تيكتين</label><input id="p2" type="number">
+<label>3 تيكت</label><input id="p3" type="number">
+<label>4 تيكت</label><input id="p4" type="number">
+<label>إجمالي التيكت المطبوعة</label><input id="printed" type="number">
+<button onclick="saveSettings()">احفظ الأسعار والمطبوع</button>
+</div>
 </section>
-<table>
-<tr><th>عدد التيكت</th><th>السعر</th></tr>
-<tr><td>تيكت واحدة</td><td>150 جنيه</td></tr>
-<tr><td>تيكتين</td><td>280 جنيه</td></tr>
-<tr><td>3 تيكت</td><td>390 جنيه</td></tr>
-<tr><td>4 تيكت</td><td>480 جنيه</td></tr>
-</table>
-<section class="calc">
-<h2>حاسبة سعر التيكت</h2>
-<label>عدد التيكت <input id="n" type="number" min="1" value="1"></label>
-<button onclick="calc()">احسب</button>
-<p id="out" class="note"></p>
+
+<section class="card">
+<h2>الملخص</h2>
+<pre id="summary" class="note" style="white-space:pre-wrap"></pre>
+<button onclick="copySummary()">انسخ ملخص الواتساب</button>
+<button class="alt" onclick="downloadExcel()">نزّل Excel</button>
+<p class="note" id="copyMsg"></p>
 </section>
-<p class="note">دي نسخة للعرض من سيستم تيكت الكرنفال، وبتوضح أعداد التيكت المخصصة لكل قطاع وأسعار التيكت.</p>
+
+<p class="note">البيانات اللي بتتسجل هنا بتتحفظ على الجهاز اللي فاتح اللينك، فكل جهاز له نسخته.</p>
 </main>
+
 <script>
-function price(n){var p=[0,150,280,390,480],best=Infinity;for(var i=0;i<=n;i++){var rest=n-i;if(rest%4===0){best=Math.min(best,(p[i]||0)+(rest/4)*480)}}if(n<4)best=p[n];return best}
-function calc(){var n=Math.max(1,parseInt(document.getElementById('n').value||'1',10));document.getElementById('out').textContent=n+' تيكت = '+price(n)+' جنيه'}
-calc();
+var KEY='carnivalTicketsSystemV1';
+var seed={prices:[150,280,390,480],printed:200,
+sectors:[{name:'ملايكة (حضانة)',count:40},{name:'الأبرار (أولى وتانية)',count:30},{name:'الرسل (تالتة ورابعة)',count:35},{name:'الشهداء (خامسة وسادسة)',count:40},{name:'القديسين (إعدادي وثانوي)',count:30},{name:'الأمهات (فصل شماسة فيبي)',count:25}],
+buyers:[],expenses:[],handovers:[]};
+var state;
+try{state=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(seed))}catch(e){state=JSON.parse(JSON.stringify(seed))}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function money(n){return Number(n||0).toLocaleString('ar-EG')+' جنيه'}
+function priceFor(n){var p=state.prices,best=Infinity;for(var i=0;i<=Math.min(n,3);i++){var rest=n-i;if(rest%4===0)best=Math.min(best,(i?p[i-1]:0)+(rest/4)*p[3])}if(n<=4)best=p[n-1];return best}
+function paidOf(b){return b.payments.reduce(function(s,x){return s+Number(x.amount||0)},0)}
+function toggle(id){var e=document.getElementById(id);e.style.display=e.style.display==='none'?'block':'none'}
+function sectorOptions(sel,all){var h=all?'<option value="">كل القطاعات</option>':'';state.sectors.forEach(function(s){h+='<option>'+esc(s.name)+'</option>'});sel.innerHTML=h}
+function renderNames(){var n=Math.max(1,parseInt(document.getElementById('buyerCount').value||'1',10));document.getElementById('buyerTotal').value=priceFor(n);var h='';for(var i=2;i<=n;i++)h+='<div><label>اسم صاحب التيكت '+i+' (اختياري)</label><input class="extraName"></div>';document.getElementById('extraNames').innerHTML=h}
+function addBuyer(){var name=document.getElementById('buyerName').value.trim();if(!name){document.getElementById('buyerMsg').textContent='اكتب اسم المشتري الأول';return}
+var n=Math.max(1,parseInt(document.getElementById('buyerCount').value||'1',10));
+var names=[name];document.querySelectorAll('.extraName').forEach(function(x){if(x.value.trim())names.push(x.value.trim())});
+var paid=Number(document.getElementById('buyerPaid').value||0);
+state.buyers.push({id:Date.now(),names:names,sector:document.getElementById('buyerSector').value,count:n,total:Number(document.getElementById('buyerTotal').value||priceFor(n)),handed:document.getElementById('buyerHanded').checked,notes:document.getElementById('buyerNotes').value.trim(),payments:paid?[{amount:paid,method:document.getElementById('buyerMethod').value}]:[]});
+save();document.getElementById('buyerName').value='';document.getElementById('buyerPaid').value=0;document.getElementById('buyerNotes').value='';document.getElementById('buyerHanded').checked=false;document.getElementById('buyerMsg').textContent='اتسجّل ✓';render()}
+function addPayment(id){var a=prompt('المبلغ المدفوع');if(!a)return;var m=prompt('طريقة الدفع: كاش / تحويل / أخرى','كاش')||'كاش';var b=state.buyers.find(function(x){return x.id===id});b.payments.push({amount:Number(a),method:m});save();render()}
+function toggleHanded(id){var b=state.buyers.find(function(x){return x.id===id});b.handed=!b.handed;save();render()}
+function deleteBuyer(id){if(!confirm('أمسح المشتري ده وكل دفعاته؟'))return;state.buyers=state.buyers.filter(function(x){return x.id!==id});save();render()}
+function addExpense(){var t=document.getElementById('expTitle').value.trim(),a=Number(document.getElementById('expAmount').value||0);if(!t||!a)return;state.expenses.push({id:Date.now(),title:t,amount:a,method:document.getElementById('expMethod').value,notes:document.getElementById('expNotes').value.trim()});save();render()}
+function addHandover(){var t=document.getElementById('handName').value.trim(),a=Number(document.getElementById('handAmount').value||0);if(!t||!a)return;state.handovers.push({id:Date.now(),name:t,amount:a,method:document.getElementById('handMethod').value,notes:document.getElementById('handNotes').value.trim()});save();render()}
+function delItem(kind,id){state[kind]=state[kind].filter(function(x){return x.id!==id});save();render()}
+function saveSettings(){state.prices=[1,2,3,4].map(function(i){return Number(document.getElementById('p'+i).value||0)});state.printed=Number(document.getElementById('printed').value||0);save();renderNames();render()}
+function saveSectors(){state.sectors=state.sectors.map(function(s,i){return{name:document.getElementById('secName'+i).value.trim()||s.name,count:Number(document.getElementById('secCount'+i).value||0)}});save();render()}
+function totals(){var sold=0,income=0,handed=0,cash=0,transfer=0;
+state.buyers.forEach(function(b){sold+=b.count;if(b.handed)handed+=b.count;b.payments.forEach(function(p){income+=Number(p.amount);if(p.method==='كاش')cash+=Number(p.amount);else if(p.method==='تحويل')transfer+=Number(p.amount)})});
+var exp=state.expenses.reduce(function(s,x){return s+Number(x.amount)},0);
+var hand=state.handovers.reduce(function(s,x){return s+Number(x.amount)},0);
+var expCash=state.expenses.filter(function(x){return x.method==='كاش'}).reduce(function(s,x){return s+Number(x.amount)},0);
+var expTr=state.expenses.filter(function(x){return x.method==='تحويل'}).reduce(function(s,x){return s+Number(x.amount)},0);
+var handCash=state.handovers.filter(function(x){return x.method==='كاش'}).reduce(function(s,x){return s+Number(x.amount)},0);
+var handTr=state.handovers.filter(function(x){return x.method==='تحويل'}).reduce(function(s,x){return s+Number(x.amount)},0);
+return{sold:sold,income:income,handed:handed,exp:exp,hand:hand,treasury:income-exp-hand,cash:cash-expCash-handCash,transfer:transfer-expTr-handTr,
+remainingTickets:state.printed-sold,owed:state.buyers.reduce(function(s,b){return s+Math.max(0,b.total-paidOf(b))},0)}}
+function summaryText(){var t=totals(),lines=['🎟️ ملخص تيكت الكرنفال','المطبوع: '+state.printed+' | اتباع: '+t.sold+' | المتبقي: '+t.remainingTickets,'استلموا التيكت فعلًا: '+t.handed+' من '+t.sold+' تيكت','الدخل: '+money(t.income)+' | لسه بره: '+money(t.owed),'المصروفات: '+money(t.exp)+' | تسليمات: '+money(t.hand),'اللي معايا: '+money(t.treasury)+' (كاش '+money(t.cash)+' + تحويل '+money(t.transfer)+')','','تيكت كل قطاع:'];
+state.sectors.forEach(function(s){var sold=state.buyers.filter(function(b){return b.sector===s.name}).reduce(function(a,b){return a+b.count},0);lines.push('- '+s.name+': '+sold+' من '+s.count+' (المتبقي '+(s.count-sold)+')')});
+return lines.join('\n')}
+function copySummary(){var txt=summaryText();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){document.getElementById('copyMsg').textContent='اتنسخ ✓'},function(){fallbackCopy(txt)})}else fallbackCopy(txt)}
+function fallbackCopy(txt){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');document.getElementById('copyMsg').textContent='اتنسخ ✓'}catch(e){document.getElementById('copyMsg').textContent='انسخه يدوي من الملخص اللي فوق'}ta.remove()}
+function downloadExcel(){var rows=[['الاسم','أسماء أصحاب التيكت','القطاع','عدد التيكت','الإجمالي','المدفوع','المتبقي','استلم التيكت','ملاحظات']];
+state.buyers.forEach(function(b){rows.push([b.names[0],b.names.join(' - '),b.sector,b.count,b.total,paidOf(b),Math.max(0,b.total-paidOf(b)),b.handed?'أيوه':'لا',b.notes])});
+rows.push([]);rows.push(['تيكت القطاعات']);rows.push(['القطاع','المخصص','المباع','المتبقي']);
+state.sectors.forEach(function(s){var sold=state.buyers.filter(function(b){return b.sector===s.name}).reduce(function(a,b){return a+b.count},0);rows.push([s.name,s.count,sold,s.count-sold])});
+rows.push([]);rows.push(['المصروفات']);state.expenses.forEach(function(x){rows.push([x.title,x.amount,x.method,x.notes])});
+rows.push(['تسليمات الفلوس']);state.handovers.forEach(function(x){rows.push([x.name,x.amount,x.method,x.notes])});
+var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c==null?'':c).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='carnival-tickets.csv';a.click();URL.revokeObjectURL(a.href)}
+function render(){var t=totals();
+document.getElementById('stats').innerHTML=
+'<div class="card total"><h3>التيكت المطبوعة</h3><div class="num">'+state.printed+'</div><div class="label">اتباع '+t.sold+' | المتبقي '+t.remainingTickets+'</div></div>'+
+'<div class="card"><h3>الدخل</h3><div class="num">'+money(t.income)+'</div><div class="label">لسه بره '+money(t.owed)+'</div></div>'+
+'<div class="card"><h3>استلموا التيكت</h3><div class="num">'+t.handed+'</div><div class="label">من '+t.sold+' تيكت</div></div>'+
+'<div class="card"><h3>الخزنة اللي معايا</h3><div class="num">'+money(t.treasury)+'</div><div class="label">كاش '+money(t.cash)+' | تحويل '+money(t.transfer)+'</div></div>';
+document.getElementById('sectors').innerHTML=state.sectors.map(function(s){var sold=state.buyers.filter(function(b){return b.sector===s.name}).reduce(function(a,b){return a+b.count},0);return '<div class="card"><h3>'+esc(s.name)+'</h3><div class="num">'+(s.count-sold)+'</div><div class="label">متبقية من '+s.count+' | اتباع '+sold+'</div></div>'}).join('');
+document.getElementById('editSectors').innerHTML=state.sectors.map(function(s,i){return '<div class="row"><div><label>اسم القطاع</label><input id="secName'+i+'" value="'+esc(s.name)+'"></div><div><label>عدد التيكت</label><input id="secCount'+i+'" type="number" value="'+s.count+'"></div></div>'}).join('')+'<button onclick="saveSectors()">احفظ أعداد القطاعات</button>';
+var curSector=document.getElementById('buyerSector').value,curFilter=document.getElementById('filterSector').value;
+sectorOptions(document.getElementById('buyerSector'));sectorOptions(document.getElementById('filterSector'),true);
+if(curSector)document.getElementById('buyerSector').value=curSector;document.getElementById('filterSector').value=curFilter||'';
+var q=(document.getElementById('search').value||'').trim(),f=document.getElementById('filterSector').value;
+document.getElementById('buyersBody').innerHTML=state.buyers.filter(function(b){return(!f||b.sector===f)&&(!q||b.names.join(' ').indexOf(q)>-1)}).map(function(b){var paid=paidOf(b);return '<tr><td>'+b.names.map(esc).join('<br>')+(b.notes?'<div class="label">'+esc(b.notes)+'</div>':'')+'</td><td>'+esc(b.sector)+'</td><td>'+b.count+'</td><td>'+money(b.total)+'</td><td>'+money(paid)+'</td><td class="'+(b.total-paid>0?'warn':'ok')+'">'+money(Math.max(0,b.total-paid))+'</td><td>'+(b.handed?'✅ أيوه':'لا')+'</td><td><button class="alt" onclick="addPayment('+b.id+')">دفعة</button> <button class="alt" onclick="toggleHanded('+b.id+')">استلم؟</button> <button class="danger" onclick="deleteBuyer('+b.id+')">امسح</button></td></tr>'}).join('')||'<tr><td colspan="8">لسه مفيش مشترين متسجلين</td></tr>';
+document.getElementById('expensesList').innerHTML=state.expenses.map(function(x){return '<p>'+esc(x.title)+' — '+money(x.amount)+' ('+esc(x.method)+') <button class="danger" onclick="delItem(\'expenses\','+x.id+')">امسح</button></p>'}).join('');
+document.getElementById('handoversList').innerHTML=state.handovers.map(function(x){return '<p>'+esc(x.name)+' — '+money(x.amount)+' ('+esc(x.method)+') <button class="danger" onclick="delItem(\'handovers\','+x.id+')">امسح</button></p>'}).join('');
+[1,2,3,4].forEach(function(i){document.getElementById('p'+i).value=state.prices[i-1]});
+document.getElementById('printed').value=state.printed;
+document.getElementById('summary').textContent=summaryText()}
+renderNames();render();
 </script>
 </body>
 </html>
